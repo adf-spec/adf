@@ -2,7 +2,7 @@
 
 **A vendor-neutral specification for modular, progressively-disclosed AI agent context.**
 
-> Status: **Draft 0.1** — extracted from a production implementation, open for comment.
+> Status: **Draft 0.1** — conformance suite live, reference implementation passing all fixtures, open for comment.
 
 ## The problem
 
