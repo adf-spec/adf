@@ -1,40 +1,75 @@
 # ADF Conformance Suite
 
-> Status: scaffold — fixtures land with spec 0.1 final.
+Language-agnostic fixtures that pin the normative behavior of the ADF specification. An implementation conforms at a given level when it produces byte-identical expected outputs for every fixture at that level.
 
-Language-agnostic fixtures that pin the spec's behavior. An implementation conforms at a given level (Parser / Resolver / Compiler / Full — see [SPEC.md §5](../SPEC.md#5-conformance-levels)) when it reproduces every expected output at that level.
+Conformance levels are defined in [SPEC.md §5](../SPEC.md#5-conformance-levels).
 
-## Planned layout
+## Layout
 
 ```text
 conformance/
-  parser/
-    001-version-line/
-      input.adf          # document under test
-      expected.json      # canonical AST
-    002-weights/ …
-  resolver/
+  schema.json              # JSON Schema for the canonical AST (parser fixtures validate against this)
+
+  parser/                  # Level: Parser — §1
+    001-minimal/
+      input.adf            # document under test
+      expected.json        # canonical AST per schema.json
+      meta.json            # { description, spec } — human context, not part of the test
+    002-section-types/     # all four body types: text, list, map, metric
+    003-weights/           # load-bearing, advisory, unannotated
+    004-no-version/        # missing version line → version: null in AST
+    005-emoji-decoration/  # emoji on header, captured but semantically inert
+
+  resolver/                # Level: Resolver — §2–3
     001-default-only/
-      manifest.adf
-      keywords.json      # input task keywords
-      expected.json      # resolved module paths, in order
-    002-prefix-stem/ …
-  compiler/
-    001-basic-tree/
-      tree/              # .ai/ fixture directory
-      expected.AGENTS.md # byte-exact compiled output
-  migration/
-    001-flat-claude-md/
-      input.CLAUDE.md
-      expected-tree/
+      manifest.adf         # manifest under test
+      keywords.json        # input task keywords (string array)
+      expected.json        # resolved module list (string array, ordered)
+      meta.json
+    002-exact-trigger/     # keyword exactly matches a trigger
+    003-prefix-stem/       # 66% prefix-stem rule (e.g. "validat" matches "validation")
+    004-no-match/          # no keyword matches any trigger → only defaults
+    005-multi-trigger/     # module with multiple triggers, stops at first match
+
+  compiler/                # Level: Compiler — §4.1–4.2
+    001-defaults-only/
+      tree/                # fixture source tree
+        .ai/
+          manifest.adf
+          core.adf
+          state.adf
+      expected.AGENTS.md   # byte-exact compiled output
+      meta.json
+    002-with-module-index/ # ON_DEMAND modules produce the agents-modules fence (§4.2)
 ```
 
 ## Rules
 
 - Expected outputs are byte-exact. Normalize to `\n` line endings before comparison.
-- Fixtures are the authoritative interpretation of the spec; prose/fixture conflicts are spec bugs.
-- New fixtures require a spec reference in the fixture's `meta.json` (`"spec": "§3.4"`).
+- `meta.json` is informational — it is not read by test runners.
+- Fixtures are the authoritative interpretation of the spec. Where prose and fixtures disagree, the fixture is correct and the prose has a bug — file an issue.
+- New fixtures require a `spec` reference in `meta.json` (e.g. `"spec": "§3.4"`).
 
-## Running
+## Running against the reference implementation
 
-Each implementation ships its own runner. The reference implementation's runner lives in the [Charter](https://github.com/Stackbilt-dev/charter) repo and consumes this directory directly.
+The reference implementation is [Charter](https://github.com/Stackbilt-dev/charter). Its test suite consumes these fixtures directly.
+
+**Parser and resolver fixtures** — run Charter's unit tests:
+```bash
+cd charter && pnpm test
+```
+
+**Compiler fixtures** — invoke from the fixture's `tree/` directory so module index paths render cwd-relative:
+```bash
+cd conformance/compiler/001-defaults-only/tree
+charter adf compile --target agents --ai-dir .ai > /tmp/actual.md
+diff /tmp/actual.md ../expected.AGENTS.md
+```
+
+## Writing a conformance runner for a new implementation
+
+**Parser:** For each `parser/NNN-*/` fixture, parse `input.adf`, serialize to JSON, deep-equal against `expected.json`.
+
+**Resolver:** For each `resolver/NNN-*/` fixture, load `manifest.adf` + `keywords.json`, run resolution (§3), compare ordered module list against `expected.json`.
+
+**Compiler:** For each `compiler/NNN-*/` fixture, set cwd to `tree/`, compile with `--target agents --ai-dir .ai`, compare byte-exact against `expected.AGENTS.md`.
