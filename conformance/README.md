@@ -52,15 +52,17 @@ conformance/
 
 ## Running against the reference implementation
 
-The reference implementation is [Charter](https://github.com/Stackbilt-dev/charter). Its test suite does not run these fixtures yet. Run by hand against its main branch (5cc5e2c, December 2026):
+The reference implementation is [Charter](https://github.com/Stackbilt-dev/charter). Its test suite does not run these fixtures yet ([charter#550](https://github.com/Stackbilt-dev/charter/issues/550)). Run by hand against its main branch (5cc5e2c, December 2026):
 
 | Level | Result |
 |---|---|
-| Parser | 4 of 5, after converting Charter's AST to the shape in `schema.json`. `005-emoji-decoration` fails: Charter drops the variation selector (U+FE0F) from the emoji |
+| Parser | 3 of 5, after converting Charter's AST to the shape in `schema.json` (below). `004-no-version` fails: Charter reports a missing version line as `0.1`, not `null`. `005-emoji-decoration` fails: Charter drops the variation selector (U+FE0F) from the emoji |
 | Resolver | 5 of 5 |
-| Compiler | 0 of 2 with the command below, since the CLI adds a block of its own under the title. The library function `compileAdf`, without that block, passes both |
+| Compiler | 0 of 2 with the command below, since the CLI adds a block of its own under the title ([#3](https://github.com/adf-spec/adf/issues/3)). The library function `compileAdf`, without that block, passes both |
 
-**Parser and resolver fixtures** — call `parseAdf`, `parseManifest` and `resolveModules` from `@stackbilt/adf` as described in the next section.
+Levels build on each other ([SPEC.md §5](../SPEC.md#5-conformance-levels)), so Charter does not fully meet any level yet.
+
+**Parser and resolver fixtures** — call `parseAdf`, `parseManifest` and `resolveModules` from `@stackbilt/adf` as described in the next section. Charter has no converter for the AST yet. In each section, `decoration` is `emoji` and `content.type` is `type`. `body` is `content.items` for a list, `content.entries` for metrics, and `content.entries` as an object for a map. Text on one line goes in `inline`, with an empty `body`.
 
 **Compiler fixtures** — invoke from the fixture's `tree/` directory so module index paths render cwd-relative:
 ```bash
