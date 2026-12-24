@@ -2,7 +2,7 @@
 
 **A vendor-neutral specification for modular, progressively-disclosed AI agent context.**
 
-> Status: **Draft 0.1** — conformance suite live, reference implementation passing all fixtures, open for comment.
+> Status: **Draft 0.1** — conformance suite live, open for comment. The reference implementation does not pass every fixture yet; see [where it stands](./conformance/README.md#running-against-the-reference-implementation).
 
 ## The problem
 
