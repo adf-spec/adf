@@ -52,12 +52,15 @@ conformance/
 
 ## Running against the reference implementation
 
-The reference implementation is [Charter](https://github.com/Stackbilt-dev/charter). Its test suite consumes these fixtures directly.
+The reference implementation is [Charter](https://github.com/Stackbilt-dev/charter). Its test suite does not run these fixtures yet. Run by hand against its main branch (5cc5e2c, December 2026):
 
-**Parser and resolver fixtures** — run Charter's unit tests:
-```bash
-cd charter && pnpm test
-```
+| Level | Result |
+|---|---|
+| Parser | 4 of 5, after converting Charter's AST to the shape in `schema.json`. `005-emoji-decoration` fails: Charter drops the variation selector (U+FE0F) from the emoji |
+| Resolver | 5 of 5 |
+| Compiler | 0 of 2 with the command below, since the CLI adds a block of its own under the title. The library function `compileAdf`, without that block, passes both |
+
+**Parser and resolver fixtures** — call `parseAdf`, `parseManifest` and `resolveModules` from `@stackbilt/adf` as described in the next section.
 
 **Compiler fixtures** — invoke from the fixture's `tree/` directory so module index paths render cwd-relative:
 ```bash
