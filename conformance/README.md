@@ -62,14 +62,16 @@ The reference implementation is [Charter](https://github.com/Stackbilt-dev/chart
 | Level | Result |
 |---|---|
 | Parser | 8 of 8, with `parseSpecAst` and `findUnreadLines` |
-| Resolver | 5 of 5, with `parseManifest` and `resolveModules` |
+| Resolver | 5 of 5, with `parseAdf`, `parseManifest` and `resolveModules` |
 | Compiler | 2 of 2 with `compileAdf`. The command `charter adf compile` passes 0 of 2, since it adds a block of its own under the title ([#3](https://github.com/adf-spec/adf/issues/3)) |
 
-`008-text-no-version` was run by hand; Charter's copy of the fixtures does not have it yet.
+`008-text-no-version` is newer than that commit and was run by hand.
 
-**Parser and resolver fixtures** — `parseSpecAst` returns the AST in the shape of `schema.json`. `findUnreadLines` returns the lines to compare with `unread.json`; the ones to compare have the kind `dropped`.
+**Parser fixtures** — `parseSpecAst` returns the AST in the shape of `schema.json`. `findUnreadLines` returns the lines to compare with `unread.json`; the ones to compare have the kind `dropped`.
 
-**Compiler fixtures** — `compileAdf` takes the manifest and the modules of a `tree/` directory. To see what the CLI writes, invoke from the fixture's `tree/` directory so module index paths render cwd-relative:
+**Resolver fixtures** — `parseManifest` takes the result of `parseAdf`, and `resolveModules` takes the result of `parseManifest` and the keywords.
+
+**Compiler fixtures** — `compileAdf` takes the path of the fixture's `.ai` directory and a function that reads a file. To see what the CLI writes, invoke from the fixture's `tree/` directory so module index paths render cwd-relative:
 ```bash
 cd conformance/compiler/001-defaults-only/tree
 charter adf compile --target agents --ai-dir .ai > /tmp/actual.md
@@ -78,7 +80,7 @@ diff /tmp/actual.md ../expected.AGENTS.md
 
 ## Writing a conformance runner for a new implementation
 
-**Parser:** For each `parser/NNN-*/` fixture, parse `input.adf`, serialize to JSON, deep-equal against `expected.json`. Then compare `unread.json` with the 1-based numbers of the non-blank lines that your implementation reports because they belong to no section. A fixture without an `unread.json` means an empty list, so a false warning fails the fixture too.
+**Parser:** For each `parser/NNN-*/` fixture, parse `input.adf`, serialize to JSON, deep-equal against `expected.json`. Then compare `unread.json` with the 1-based numbers of the non-blank lines that your implementation reports because they belong to no section. A fixture without an `unread.json` means an empty list, so reporting any line of it for that reason fails the fixture too.
 
 **Resolver:** For each `resolver/NNN-*/` fixture, load `manifest.adf` + `keywords.json`, run resolution (§3), compare ordered module list against `expected.json`.
 
