@@ -164,7 +164,7 @@ The fixtures in [conformance/](./conformance/) are the authoritative interpretat
 ## Changelog
 
 - **Unreleased** — a normative change to the 0.1 draft. The version stays 0.1.
-  - §1.2: a tool must warn about lines that belong to no section, and a rewrite must not delete them unless the user explicitly asks (fixtures `parser/006-unread-text` and `parser/007-no-header`). No fixture covers the rewrite rule, as there is no conformance level for rewriting yet.
+  - §1.2: a tool must warn about lines that belong to no section, and a rewrite must not delete them unless the user explicitly asks (fixtures `parser/006-unread-text`, `parser/007-no-header` and `parser/008-text-no-version`). No fixture covers the rewrite rule, as there is no conformance level for rewriting yet.
   - §5: the Parser level includes reporting these lines.
   - §1.2: the prose on `emoji` now agrees with fixture `parser/005-emoji-decoration`. The emoji may be followed by U+FE0F.
 - **0.1 (draft, 2026-06)** — initial extraction from the Charter reference implementation.
