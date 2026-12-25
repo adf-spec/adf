@@ -30,11 +30,29 @@ A section header is a line of the form:
 ```
 
 - `KEY` — required; `[A-Z][A-Z0-9_]*` (e.g. `ROLE`, `CONSTRAINTS`, `DEFAULT_LOAD`).
-- `emoji` — optional single decoration codepoint (Emoji_Presentation or Extended_Pictographic). Decorations are presentational only; parsers MUST NOT assign them semantic meaning.
+- `emoji` — optional decoration: one emoji codepoint (Emoji_Presentation or Extended_Pictographic), which may be followed by the variation selector U+FE0F. The AST keeps it as written. Decorations are presentational only; parsers MUST NOT assign them semantic meaning.
 - `weight` — optional `[load-bearing]` or `[advisory]` annotation. See §1.4.
 - Section bodies are the indented lines following the header, until the next header or a blank line followed by a header.
 
 Parsing MUST be tolerant: documents with missing version lines, inconsistent decoration, or mixed content degrade gracefully rather than erroring.
+
+Tolerant does not mean silent. A non-blank line that is not the version line belongs to no section when it comes before the first section header. It is then not part of the parsed document. This is so with or without a version line. If no line reads as a header, it applies to every such line, and the whole text is lost. One mistyped header is enough to lose a rule this way:
+
+```text
+ADF: 0.1
+
+constraints:
+  - NEVER deploy on Friday
+
+CONTEXT:
+  - Deploys need an approval
+```
+
+- Tools MUST NOT drop such lines without a warning that names them. This includes tools that give the document to an agent.
+- A parser library meets this rule by making the lines available to its caller. A library MUST be able to give every line.
+- The warning is reported separately from output that must be byte-exact (§4.1). A long list MAY be summarized if the warning gives the count. The reference CLI names three lines and then says "and N more".
+- A tool that rewrites a document MUST NOT delete such lines unless the user explicitly asks for it.
+- Tools SHOULD also warn about a line that looks like a section header but is read as body text of the section above it. What looks like one is up to the tool.
 
 ### 1.3 Content types
 
@@ -134,7 +152,7 @@ A migrator splits an existing flat config into modules, classifying content by s
 
 | Level | Requirements |
 |---|---|
-| **Parser** | §1 — parses fixture documents to the canonical AST shapes |
+| **Parser** | §1 — parses fixture documents to the canonical AST shapes, and reports the lines that belong to no section (§1.2) |
 | **Resolver** | Parser + §2–3 — produces the expected module set for fixture manifests/keywords |
 | **Compiler** | Resolver + §4.1–4.2 — byte-identical compiled output for fixture trees |
 | **Full** | Compiler + §4.3 migration fixtures |
@@ -145,4 +163,8 @@ The fixtures in [conformance/](./conformance/) are the authoritative interpretat
 
 ## Changelog
 
+- **Unreleased** — a normative change to the 0.1 draft. The version stays 0.1.
+  - §1.2: a tool must warn about lines that belong to no section, and a rewrite must not delete them unless the user explicitly asks (fixtures `parser/006-unread-text` and `parser/007-no-header`). No fixture covers the rewrite rule, as there is no conformance level for rewriting yet.
+  - §5: the Parser level includes reporting these lines.
+  - §1.2: the prose on `emoji` now agrees with fixture `parser/005-emoji-decoration`. The emoji may be followed by U+FE0F.
 - **0.1 (draft, 2026-06)** — initial extraction from the Charter reference implementation.
