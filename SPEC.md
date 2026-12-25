@@ -36,6 +36,22 @@ A section header is a line of the form:
 
 Parsing MUST be tolerant: documents with missing version lines, inconsistent decoration, or mixed content degrade gracefully rather than erroring.
 
+Tolerant does not mean silent. Non-blank text between the version line and the first section header belongs to no section, so it is not part of the parsed document. One mistyped header is enough to lose a rule this way:
+
+```text
+ADF: 0.1
+
+constraints:
+  - NEVER deploy on Friday
+
+CONTEXT:
+  - Deploys need an approval
+```
+
+- Tools MUST NOT drop such text without a warning that names the line. This includes tools that give the document to an agent.
+- A tool that rewrites a document MUST NOT delete such text unless the user explicitly asks for it.
+- Tools SHOULD also warn about a line that looks like a section header but is read as body text of the section above it. What looks like one is up to the tool.
+
 ### 1.3 Content types
 
 A section body is classified as exactly one of:
@@ -145,4 +161,5 @@ The fixtures in [conformance/](./conformance/) are the authoritative interpretat
 
 ## Changelog
 
+- **Unreleased** — §1.2: text above the first section must not be dropped or deleted without a warning (fixture `parser/006-unread-text`).
 - **0.1 (draft, 2026-06)** — initial extraction from the Charter reference implementation.
